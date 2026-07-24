@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "EasyMFA — email codes, right where you type",
+  "version": "0.1.0",
+  "description": "Spots verification codes arriving in your open Gmail tab and hands them to you on any site — auto-copied, one click to fill. 100% local, no account access.",
+  "permissions": ["storage", "offscreen", "notifications", "alarms", "clipboardWrite"],
+  "host_permissions": ["https://mail.google.com/*"],
+  "background": { "service_worker": "src/background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": ["src/extract.js", "src/gmail-watcher.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "exclude_matches": ["https://mail.google.com/*"],
+      "js": ["src/toast.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

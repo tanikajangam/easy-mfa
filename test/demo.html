@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EasyMFA — test drive</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      :root {
+        --ink: #101623;
+        --ink-deep: #0B0F19;
+        --paper: #E8ECF4;
+        --slate: #8A94A6;
+        --amber: #FFC94D;
+        --green: #4ADE80;
+      }
+      body {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      @media (max-width: 860px) { body { grid-template-columns: 1fr; } }
+
+      /* Left: the "any website" stage */
+      .stage {
+        background: #F2F4F8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 48px 24px;
+      }
+      .login {
+        background: #fff;
+        border: 1px solid #E3E7EE;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(16, 22, 35, 0.07);
+        padding: 36px 32px;
+        width: 380px;
+        max-width: 100%;
+        color: #1C2333;
+      }
+      .login .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+      .login .brand .mark {
+        width: 34px; height: 34px; border-radius: 9px;
+        background: #1C2333; color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 16px;
+      }
+      .login .brand span { font-weight: 700; font-size: 17px; }
+      .login h1 { font-size: 19px; margin-bottom: 8px; }
+      .login p { color: #6A7385; font-size: 13.5px; margin-bottom: 24px; }
+      .boxes { display: flex; gap: 9px; justify-content: center; margin-bottom: 22px; }
+      .boxes input {
+        width: 46px; height: 56px;
+        border: 1.5px solid #D4DAE4;
+        border-radius: 10px;
+        text-align: center;
+        font: 600 24px ui-monospace, "SF Mono", Menlo, monospace;
+        color: #1C2333;
+        transition: border-color 120ms ease, box-shadow 120ms ease;
+      }
+      .boxes input:focus {
+        outline: none;
+        border-color: var(--amber);
+        box-shadow: 0 0 0 3px rgba(255, 201, 77, 0.25);
+      }
+      .verify {
+        width: 100%;
+        background: #1C2333; color: #fff;
+        border: none; border-radius: 10px;
+        padding: 13px 0;
+        font: 600 14.5px inherit; font-family: inherit;
+        cursor: pointer;
+      }
+      .verify:hover { background: #2A3348; }
+      .verify.ok { background: #15803D; }
+      .single-wrap { margin-top: 22px; padding-top: 20px; border-top: 1px solid #ECEFF4; }
+      .single-wrap label { display: block; font-size: 12.5px; color: #6A7385; margin-bottom: 7px; }
+      .single-wrap input {
+        width: 100%;
+        border: 1.5px solid #D4DAE4; border-radius: 10px;
+        padding: 11px 14px;
+        font: 600 16px ui-monospace, "SF Mono", Menlo, monospace;
+        letter-spacing: 0.2em;
+      }
+      .single-wrap input:focus {
+        outline: none;
+        border-color: var(--amber);
+        box-shadow: 0 0 0 3px rgba(255, 201, 77, 0.25);
+      }
+
+      /* Right: EasyMFA's world */
+      .side {
+        background: linear-gradient(170deg, #182136 0%, var(--ink-deep) 70%);
+        color: var(--paper);
+        padding: 56px 48px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .side .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+      .side .logo img { width: 30px; height: 30px; border-radius: 8px; }
+      .side .logo b { font-size: 17px; }
+      .side .logo b i { color: var(--amber); font-style: normal; }
+      .side h2 {
+        font: 700 27px/1.25 ui-monospace, "SF Mono", Menlo, monospace;
+        letter-spacing: -0.01em;
+        margin-bottom: 14px;
+      }
+      .side h2 em { color: var(--amber); font-style: normal; }
+      .side > p { color: var(--slate); font-size: 14.5px; margin-bottom: 30px; max-width: 46ch; }
+      .steps { display: flex; flex-direction: column; gap: 16px; margin-bottom: 30px; }
+      .step { display: flex; gap: 14px; align-items: flex-start; }
+      .step .pin {
+        flex: none;
+        width: 26px; height: 26px; border-radius: 8px;
+        background: rgba(255, 201, 77, 0.1);
+        border: 1px solid rgba(255, 201, 77, 0.4);
+        color: var(--amber);
+        display: flex; align-items: center; justify-content: center;
+        font: 600 13px ui-monospace, "SF Mono", Menlo, monospace;
+      }
+      .step div { font-size: 13.5px; color: var(--paper); max-width: 44ch; }
+      .step div small { display: block; color: var(--slate); margin-top: 2px; font-size: 12.5px; }
+      .step code {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        background: rgba(255, 201, 77, 0.1);
+        border-radius: 5px;
+        padding: 1px 6px;
+        color: var(--amber);
+        font-size: 12.5px;
+      }
+      .sim {
+        align-self: flex-start;
+        background: none;
+        border: 1px solid rgba(232, 236, 244, 0.25);
+        color: var(--paper);
+        border-radius: 10px;
+        padding: 10px 18px;
+        font: 600 13.5px inherit; font-family: inherit;
+        cursor: pointer;
+        transition: border-color 120ms ease, color 120ms ease;
+      }
+      .sim:hover, .sim:focus-visible { border-color: var(--amber); color: var(--amber); }
+      .side .note { margin-top: 18px; color: #566072; font-size: 12px; max-width: 48ch; }
+
+      /* In-page toast replica (extension pages don't run content scripts) */
+      .demo-toast {
+        position: fixed; right: 20px; bottom: 20px; z-index: 50;
+        background: linear-gradient(180deg, #1A2233, #0B0F19);
+        border: 1px solid rgba(255, 201, 77, 0.28);
+        border-radius: 16px;
+        padding: 14px 16px 12px;
+        width: 296px;
+        color: var(--paper);
+        font-size: 13px;
+        box-shadow: 0 12px 40px rgba(4, 8, 16, 0.55);
+        opacity: 0; transform: translateY(8px);
+        transition: opacity 180ms ease-out, transform 180ms ease-out;
+        pointer-events: none;
+      }
+      .demo-toast.on { opacity: 1; transform: none; pointer-events: auto; }
+      .demo-toast .head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+      .demo-toast .dot {
+        width: 7px; height: 7px; border-radius: 50%;
+        background: var(--amber); box-shadow: 0 0 8px rgba(255, 201, 77, 0.8);
+      }
+      .demo-toast .from { color: var(--slate); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .demo-toast .from b { color: var(--paper); }
+      .demo-toast .cells { display: flex; gap: 5px; justify-content: center; margin-bottom: 12px; }
+      .demo-toast .cell {
+        min-width: 30px; height: 40px;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(255, 201, 77, 0.07);
+        border: 1px solid rgba(255, 201, 77, 0.35);
+        border-radius: 8px;
+        font: 600 20px ui-monospace, "SF Mono", Menlo, monospace;
+        color: var(--amber);
+        opacity: 0; animation: pop 200ms ease-out forwards;
+      }
+      @keyframes pop { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
+      .demo-toast .row { display: flex; gap: 8px; }
+      .demo-toast button {
+        flex: 1; border: none; border-radius: 9px; padding: 8px 0;
+        font: 600 13px inherit; font-family: inherit; cursor: pointer;
+      }
+      .demo-toast .fill { background: var(--amber); color: var(--ink); }
+      .demo-toast .copy {
+        background: rgba(232, 236, 244, 0.1); color: var(--paper);
+        border: 1px solid rgba(232, 236, 244, 0.18);
+      }
+      .demo-toast .status { text-align: center; color: var(--slate); font-size: 11px; margin-top: 8px; min-height: 14px; }
+      .demo-toast .status.ok { color: var(--green); }
+      @media (prefers-reduced-motion: reduce) {
+        .demo-toast { transition: none; }
+        .demo-toast .cell { animation: none; opacity: 1; }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="stage" aria-label="Example login form">
+      <div class="login">
+        <div class="brand"><span class="mark">A</span><span>Acme Inc.</span></div>
+        <h1>Check your email</h1>
+        <p>We sent a 6-digit code to you. Enter it below to finish signing in.</p>
+        <div class="boxes" id="boxes">
+          <input maxlength="1" inputmode="numeric" aria-label="Digit 1" />
+          <input maxlength="1" inputmode="numeric" aria-label="Digit 2" />
+          <input maxlength="1" inputmode="numeric" aria-label="Digit 3" />
+          <input maxlength="1" inputmode="numeric" aria-label="Digit 4" />
+          <input maxlength="1" inputmode="numeric" aria-label="Digit 5" />
+          <input maxlength="1" inputmode="numeric" aria-label="Digit 6" />
+        </div>
+        <button class="verify" id="verify">Verify</button>
+        <div class="single-wrap">
+          <label for="single">Or the single-field variant:</label>
+          <input id="single" autocomplete="one-time-code" inputmode="numeric" placeholder="123456" />
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="logo">
+        <img src="../icons/icon48.png" alt="" />
+        <b>Easy<i>MFA</i></b>
+      </div>
+      <h2>The code comes <em>to you.</em></h2>
+      <p>
+        EasyMFA watches your open Gmail tab. When a verification code arrives,
+        it's copied to your clipboard and offered on whatever site you're
+        looking at — no tab-switching, no memorizing six digits.
+      </p>
+      <div class="steps">
+        <div class="step">
+          <span class="pin">1</span>
+          <div>
+            Keep a Gmail tab open <small>Pin it — EasyMFA only works while
+            mail.google.com is open somewhere.</small>
+          </div>
+        </div>
+        <div class="step">
+          <span class="pin">2</span>
+          <div>
+            Email yourself a test <small>From your phone or another account,
+            send: <code>Your verification code is 482910</code></small>
+          </div>
+        </div>
+        <div class="step">
+          <span class="pin">3</span>
+          <div>
+            Watch this page <small>Within a few seconds the code pops up here,
+            already on your clipboard. Click Fill.</small>
+          </div>
+        </div>
+      </div>
+      <button class="sim" id="simulate">Simulate an incoming code</button>
+      <p class="note">
+        Everything runs inside your browser. EasyMFA has no server, no account
+        access, and never sends your email anywhere.
+      </p>
+    </aside>
+
+    <div class="demo-toast" id="toast" role="status" aria-live="polite">
+      <div class="head">
+        <span class="dot"></span>
+        <span class="from">Code from <b id="toast-from"></b></span>
+      </div>
+      <div class="cells" id="toast-cells"></div>
+      <div class="row">
+        <button class="fill" id="toast-fill">Fill</button>
+        <button class="copy" id="toast-copy">Copy</button>
+      </div>
+      <div class="status" id="toast-status"></div>
+    </div>
+
+    <script src="demo.js"></script>
+  </body>
+</html>

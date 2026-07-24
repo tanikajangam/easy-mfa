@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        width: 300px;
+        background: linear-gradient(180deg, #131A2A 0%, #0B0F19 100%);
+        color: #E8ECF4;
+        font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        padding: 16px;
+      }
+      header { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; }
+      header img { width: 22px; height: 22px; border-radius: 6px; }
+      header h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.01em; }
+      header h1 span { color: #FFC94D; }
+      .card {
+        background: rgba(232, 236, 244, 0.05);
+        border: 1px solid rgba(232, 236, 244, 0.09);
+        border-radius: 12px;
+        padding: 11px 12px;
+        margin-bottom: 10px;
+      }
+      .status-row { display: flex; align-items: center; gap: 8px; }
+      .pip { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+      .pip.ok { background: #4ADE80; box-shadow: 0 0 6px rgba(74, 222, 128, 0.7); }
+      .pip.bad { background: #F87171; }
+      .status-row .label { color: #8A94A6; }
+      .status-row button {
+        margin-left: auto;
+        background: rgba(255, 201, 77, 0.12);
+        border: 1px solid rgba(255, 201, 77, 0.35);
+        color: #FFC94D;
+        border-radius: 7px;
+        padding: 4px 10px;
+        font: 600 12px inherit;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .status-row button:hover { background: rgba(255, 201, 77, 0.2); }
+      .code-label { color: #8A94A6; font-size: 11px; margin-bottom: 7px; }
+      .code-label b { color: #E8ECF4; font-weight: 600; }
+      .cells { display: flex; gap: 4px; cursor: pointer; }
+      .cells .cell {
+        min-width: 26px; height: 34px; padding: 0 3px;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(255, 201, 77, 0.07);
+        border: 1px solid rgba(255, 201, 77, 0.35);
+        border-radius: 7px;
+        font: 600 17px ui-monospace, "SF Mono", Menlo, monospace;
+        color: #FFC94D;
+      }
+      .empty { color: #566072; font-size: 12px; }
+      .hint { color: #8A94A6; font-size: 11px; margin-top: 7px; min-height: 13px; }
+      .hint.ok { color: #4ADE80; }
+      .toggle-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; }
+      .toggle-row + .toggle-row { border-top: 1px solid rgba(232, 236, 244, 0.07); }
+      .toggle-row label { flex: 1; cursor: pointer; }
+      .toggle-row input { accent-color: #FFC94D; width: 15px; height: 15px; cursor: pointer; }
+      footer { display: flex; justify-content: space-between; margin-top: 12px; }
+      footer a { color: #8A94A6; font-size: 11px; text-decoration: none; }
+      footer a:hover, footer a:focus-visible { color: #FFC94D; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <img src="../icons/icon48.png" alt="" />
+      <h1>Easy<span>MFA</span></h1>
+    </header>
+
+    <div class="card">
+      <div class="status-row">
+        <span class="pip bad" id="pip"></span>
+        <span class="label" id="status-text">Checking Gmail tab…</span>
+        <button id="open-gmail" hidden>Open Gmail</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="code-label" id="code-label">Latest code</div>
+      <div id="code-area" class="empty">Codes appear here for 2 minutes.</div>
+      <div class="hint" id="code-hint"></div>
+    </div>
+
+    <div class="card">
+      <div class="toggle-row">
+        <label for="autoCopy">Auto-copy codes to clipboard</label>
+        <input type="checkbox" id="autoCopy" />
+      </div>
+      <div class="toggle-row">
+        <label for="notifications">System notification fallback</label>
+        <input type="checkbox" id="notifications" />
+      </div>
+    </div>
+
+    <footer>
+      <a href="#" id="open-demo">Try the demo page</a>
+      <a href="#" id="open-privacy">Privacy: 100% local</a>
+    </footer>
+    <script src="popup.js"></script>
+  </body>
+</html>
