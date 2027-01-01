@@ -25,6 +25,49 @@ const cases = [
   ["Track your shipment: tracking number 88392011", null],
   ["", null],
   ["No digits here, just a verification reminder", null],
+  // "confirm" or "verify" with no code word: the number nearby is not a code
+  ["Your reservation is confirmed — Confirmation number 58291034. We look forward to seeing you.", null],
+  ["Booking confirmation: 2291034 — Thanks for booking with us", null],
+  ["Please verify your email address — Click the button below. Acme Inc, 1600 Amphitheatre Parkway", null],
+  ["Confirm your appointment — See you Tuesday at 1430 Main Street", null],
+  ["Your Amazon order confirmation — Arriving Thursday. Order total 4599", null],
+  ["Zoom meeting confirmation — Meeting ID 8842 1193 220", null],
+  // Year-shaped codes that a code word introduces
+  ["Your Uber code is 2015", "2015"],
+  ["Your verification code is 2024", "2024"],
+  ["Your verification code is 1987. It expires in 10 minutes.", "1987"],
+  ["2019 is your Instagram code", "2019"],
+  // A footer does not veto a labelled code
+  ["Your code is 482910 — Your receipt from Acme is attached. Unsubscribe", "482910"],
+  // "confirm" / "verify" mail that never says "code" but hands the number over
+  ["Confirm your sign-in — Enter 482910 to continue", "482910"],
+  ["Verify your email address — 123456", "123456"],
+  ["Verify your phone — Use 1234 to verify your phone", "1234"],
+  ["Verify your new device — Hi Sam, enter 904512 on the sign-in page.", "904512"],
+  ["Confirm your login — We noticed a new sign-in. 55120 Enter this to continue", "55120"],
+  ["Verify your email — Thanks for signing up! 7712 expires in 15 minutes", "7712"],
+  ["Verify your email — To verify, enter the following: 482910. This is valid for 2026 only", "482910"],
+  ["Confirm your transfer — To confirm this transfer of $2500, enter 661902", "661902"],
+  ["Confirm your identity — Your PIN: 4471", "4471"],
+  ["Verify your transfer — Enter the PIN 661902 to approve", "661902"],
+  ["Confirm your account — Please confirm your account by entering 482910", "482910"],
+  ["Verify your email — Type 482910 on the sign-up page", "482910"],
+  ["Verify your login — Enter the 6-digit number 482910", "482910"],
+  ["Verify — Use this to sign in: 482910", "482910"],
+  // Other kinds of code
+  ["Your receipt from Acme Lockers — Pickup code is 482910. Unsubscribe", null],
+  ["Your Acme receipt — Gift code: 48291034. Unsubscribe", null],
+  ["Your eTicket receipt — Booking code: 482910", null],
+  ["Security alert — your area code is 2015 verification pending", null],
+  ["2025 is the new Acme code of conduct year", null],
+  ["Newsletter — The building code is 2021 edition. Unsubscribe", null],
+  ["Your receipt — Door code: 4821 for your stay. Unsubscribe", null],
+  ["Your receipt from Acme — Your gift card code is 48211234. Unsubscribe", null],
+  // Guards around the new rules
+  ["Your confirmation code is 448291", "448291"],
+  ["Our code of conduct was updated in 2024", null],
+  ["Your access code expires in 2025", null],
+  ["Your receipt: total 4821. Use code SPRING. Unsubscribe", null],
 ];
 
 let failures = 0;
