@@ -9,14 +9,25 @@ var EZMFA = (() => {
     /\b(verification|verificat|verify|confirm(?:ation)?(?: code)?|one[\s-]?time|otp|2fa|mfa|passcode|pass code|(?<!(?:area|dress|postal|zip|country|dial|promo|coupon|referral|invite|discount|qr|source)\s)code\b|pin is)\b/gi;
 
   const PROMO =
-    /\d+\s?%|\b(percent off|discount|coupon|promo(?:\s?code)?|sale|deal ends|save \$|free shipping|order (?:no\.?|number|#)|invoice|tracking (?:no\.?|number|code)|shipment|receipt|unsubscribe)\b/i;
+    /\d+\s?%|\b(percent off|discount|coupon|promo(?:\s?code)?|sale|deal ends|save \$|free shipping|order (?:no\.?|number|#)|invoice|tracking (?:no\.?|number|code)|shipment)\b/i;
+
+  // Footer words. Many real code emails carry them, so they only count as promo
+  // when the text has no labelled code ("your code is 482910", "code: 482910").
+  const FOOTER = /\b(receipt|unsubscribe)\b/i;
+  const LABELLED =
+    /(?<!(?:area|dress|postal|zip|country|dial|promo|coupon|referral|invite|discount|qr|source|tracking)\s)\b(?:code|passcode|pin|otp)\s*(?:is\b|:)\s*\d/i;
+
+  // "confirm", "confirmation" and "verify" alone also open bookings, orders and
+  // "verify your email" mail. Without one of the other triggers (they all name a
+  // code in some way) a number near them is not taken.
+  const WEAK = /^(?:confirm|confirmation|verify)$/i;
 
   const STRONG =
     /\b(verification|one[\s-]?time|otp|2fa|mfa|security code|passcode|sign[\s-]?in code|login code)\b/i;
 
   // Things that, right before a number, mean it is not a code.
   const BAD_BEFORE =
-    /(?:order|invoice|ticket|case|ref(?:erence)?|item|model|zip|ext|flight|seat|room|suite|apt|acct|account ending|card ending|last|usd|\$|#|£|€)\s*[:#.\-]?\s*$/i;
+    /(?:order|invoice|ticket|case|ref(?:erence)?|item|model|zip|ext|flight|seat|room|suite|apt|acct|account ending|card ending|last|usd|confirmation (?:no\.?|number)|booking (?:no\.?|number)|meeting id|total|\$|#|£|€)\s*[:#.\-]?\s*$/i;
 
   const LEN_BONUS = { 4: 8, 5: 15, 6: 40, 7: 18, 8: 22 };
 
@@ -27,11 +38,16 @@ var EZMFA = (() => {
     const triggerIdx = [];
     TRIGGER.lastIndex = 0;
     let tm;
-    while ((tm = TRIGGER.exec(t))) triggerIdx.push(tm.index);
-    if (!triggerIdx.length) return null;
+    let named = false; // some trigger other than a bare confirm / verify
+    while ((tm = TRIGGER.exec(t))) {
+      triggerIdx.push(tm.index);
+      if (!WEAK.test(tm[0])) named = true;
+    }
+    if (!triggerIdx.length || !named) return null;
 
     // Promo-looking mail only passes with strong verification language.
     if (PROMO.test(t) && !STRONG.test(t)) return null;
+    if (FOOTER.test(t) && !STRONG.test(t) && !LABELLED.test(t)) return null;
 
     const re = /(?<![\d.,])(\d{3}[ -]\d{3}|\d{4,8})(?![\d.]\d)(?!\d)/g;
     let m;
@@ -45,7 +61,15 @@ var EZMFA = (() => {
 
       const looksLikeYear = /^(19|20)\d{2}$/.test(code);
       const codeLabelBefore = /\bcode\b[^a-z0-9]{0,10}$/i.test(before);
-      if (looksLikeYear && !codeLabelBefore) continue;
+      // A year-shaped number is a code only when the text says so: "code is 2015",
+      // "PIN: 1987", or the number opens the text and "is your ... code" follows.
+      const introduced = /\b(?:code|passcode|pin|otp)\s*(?:is|:)\s*$/i.test(before);
+      const leads =
+        m.index <= 2 &&
+        /^\s+is\s+(?:your\s+)?(?:[\w.-]+\s+){0,3}(?:code|passcode|pin|otp)\b/i.test(
+          t.slice(m.index + m[1].length, m.index + m[1].length + 60)
+        );
+      if (looksLikeYear && !codeLabelBefore && !introduced && !leads) continue;
 
       let score = 0;
       let dist = Infinity;
