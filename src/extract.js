@@ -15,7 +15,7 @@ var EZMFA = (() => {
   // when the text has no labelled code ("your code is 482910", "code: 482910").
   const FOOTER = /\b(receipt|unsubscribe)\b/i;
   const LABELLED =
-    /(?<!(?:area|dress|postal|zip|country|dial|promo|coupon|referral|invite|discount|qr|source|tracking|building|door|gate|card|voucher)\s)\b(?:code|passcode|pin|otp)\s*(?:is\b|:)\s*\d/i;
+    /(?<!(?:area|dress|postal|zip|country|dial|promo|coupon|referral|invite|discount|qr|source|tracking|building|door|gate|card|voucher|gift|pickup|order|lockbox|booking|course)\s)\b(?:code|passcode|pin|otp)\s*(?:is\b|:)\s*\d/i;
 
   // "confirm", "confirmation" and "verify" alone also open bookings, orders and
   // "verify your email" mail. When they are the only triggers and the text has no
@@ -24,7 +24,8 @@ var EZMFA = (() => {
   // that is nothing but the number.
   const WEAK = /^(?:confirm|confirmation|verify)$/i;
   const CODE_WORD = /\b(?:passcode|pin|otp)\b/i;
-  const TYPE_IT = /\b(?:enter|use)\s+(?:(?:this|the following|the)\s*:?\s*)?$/i;
+  const TYPE_IT =
+    /\b(?:enter(?:ing)?|typ(?:e|ing)|use)\s+(?:(?:this|the following|the)(?:\s+\d-digit)?(?:\s+number)?(?:\s+to\s+sign\s+in)?\s*:?\s*)?$/i;
   const AFTER_DASH = /\s[\u2014\u2013-]\s$/;
   const TYPE_IT_AFTER = /^\W{0,2}\s*(?:enter (?:this|it)\b|expires\b)/i;
 
@@ -80,7 +81,7 @@ var EZMFA = (() => {
       // A year-shaped number is a code only when the text says so: "code is 2015",
       // "PIN: 1987", or the number opens the text and "is your ... code" follows.
       const introduced =
-        /(?<!(?:area|dress|postal|zip|country|dial|promo|coupon|referral|invite|discount|qr|source|tracking|building|door|gate|card|voucher)\s)\b(?:code|passcode|pin|otp)\s*(?:is|:)\s*$/i.test(before);
+        /(?<!(?:area|dress|postal|zip|country|dial|promo|coupon|referral|invite|discount|qr|source|tracking|building|door|gate|card|voucher|gift|pickup|order|lockbox|booking|course)\s)\b(?:code|passcode|pin|otp)\s*(?:is|:)\s*$/i.test(before);
       const leads =
         m.index <= 2 &&
         /^\s+is\s+(?:your\s+)?(?:[\w.-]+\s+){0,3}(?:code|passcode|pin|otp)\b(?!\s+of\b)/i.test(
