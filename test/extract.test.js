@@ -39,6 +39,23 @@ const cases = [
   ["2019 is your Instagram code", "2019"],
   // A footer does not veto a labelled code
   ["Your code is 482910 — Your receipt from Acme is attached. Unsubscribe", "482910"],
+  // "confirm" / "verify" mail that never says "code" but hands the number over
+  ["Confirm your sign-in — Enter 482910 to continue", "482910"],
+  ["Verify your email address — 123456", "123456"],
+  ["Verify your phone — Use 1234 to verify your phone", "1234"],
+  ["Verify your new device — Hi Sam, enter 904512 on the sign-in page.", "904512"],
+  ["Confirm your login — We noticed a new sign-in. 55120 Enter this to continue", "55120"],
+  ["Verify your email — Thanks for signing up! 7712 expires in 15 minutes", "7712"],
+  ["Verify your email — To verify, enter the following: 482910. This is valid for 2026 only", "482910"],
+  ["Confirm your transfer — To confirm this transfer of $2500, enter 661902", "661902"],
+  ["Confirm your identity — Your PIN: 4471", "4471"],
+  ["Verify your transfer — Enter the PIN 661902 to approve", "661902"],
+  // Other kinds of code
+  ["Security alert — your area code is 2015 verification pending", null],
+  ["2025 is the new Acme code of conduct year", null],
+  ["Newsletter — The building code is 2021 edition. Unsubscribe", null],
+  ["Your receipt — Door code: 4821 for your stay. Unsubscribe", null],
+  ["Your receipt from Acme — Your gift card code is 48211234. Unsubscribe", null],
   // Guards around the new rules
   ["Your confirmation code is 448291", "448291"],
   ["Our code of conduct was updated in 2024", null],
